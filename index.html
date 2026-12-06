@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="A clean, responsive Kanban task board built with semantic HTML and CSS.">
+  <meta name="description" content="Taskflow is a simple, responsive Kanban board for organising tasks.">
   <title>Taskflow — Kanban Board</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,12 +15,9 @@
   <div class="app-shell">
     <header class="app-header">
       <a class="brand" href="#main-content" aria-label="Taskflow home">
-        <span class="brand-mark" aria-hidden="true">
-          <span></span><span></span><span></span>
-        </span>
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
         <span class="brand-name">taskflow</span>
       </a>
-
       <div class="header-meta">
         <span class="workspace-label">PERSONAL WORKSPACE</span>
         <span class="avatar" aria-label="Workspace user">S</span>
@@ -34,10 +31,7 @@
           <h1 id="page-title">My tasks<span class="title-period">.</span></h1>
           <p class="page-description">Keep your work moving, one task at a time.</p>
         </div>
-        <div class="board-date">
-          <span class="date-icon" aria-hidden="true">▦</span>
-          <span>WEEKLY BOARD</span>
-        </div>
+        <div class="board-date"><span class="date-icon" aria-hidden="true">▦</span><span>WEEKLY BOARD</span></div>
       </section>
 
       <section class="quick-add" aria-labelledby="quick-add-title">
@@ -45,13 +39,13 @@
           <span class="add-icon" aria-hidden="true">+</span>
           <div>
             <h2 id="quick-add-title">Quick add</h2>
-            <p>Capture a task for later</p>
+            <p>Create a task in your To Do column</p>
           </div>
         </div>
-        <form class="task-form">
+        <form class="task-form" id="task-form" novalidate>
           <div class="form-field task-input-field">
             <label class="visually-hidden" for="task-title">Task title</label>
-            <input id="task-title" name="task-title" type="text" placeholder="What needs to get done?" autocomplete="off">
+            <input id="task-title" name="task-title" type="text" placeholder="What needs to get done?" maxlength="100" autocomplete="off" aria-describedby="form-message">
           </div>
           <div class="form-field priority-field">
             <label class="visually-hidden" for="task-priority">Priority</label>
@@ -61,138 +55,55 @@
               <option value="low">Low priority</option>
             </select>
           </div>
-          <button class="add-task-button" type="button">
-            <span aria-hidden="true">+</span> Add task
-          </button>
+          <button class="add-task-button" type="submit"><span aria-hidden="true">+</span> Add task</button>
         </form>
-        <p class="form-note">Static preview · Task creation will be added next week</p>
+        <p class="form-note" id="form-message" role="status" aria-live="polite">Add a task above. You can move or delete it after it appears.</p>
       </section>
 
       <section class="board-section" aria-label="Kanban board">
         <div class="board-toolbar">
           <div class="board-heading">
             <h2>Project board</h2>
-            <span class="total-tasks">6 tasks</span>
+            <span class="total-tasks" id="total-tasks">0 tasks</span>
           </div>
-          <p class="board-hint"><span aria-hidden="true">◷</span> Updated just now</p>
+          <p class="board-hint"><span aria-hidden="true">◷</span> <span id="board-update-text">Ready to organise</span></p>
         </div>
 
-        <div class="kanban-board">
-          <section class="kanban-column todo-column" aria-labelledby="todo-heading">
+        <div class="kanban-board" id="kanban-board">
+          <section class="kanban-column todo-column" data-status="todo" aria-labelledby="todo-heading">
             <div class="column-header">
               <div class="column-title-wrap">
                 <span class="status-dot status-todo" aria-hidden="true"></span>
                 <h3 id="todo-heading">To Do</h3>
-                <span class="task-count">2</span>
+                <span class="task-count" data-count="todo">0</span>
               </div>
-              <button class="column-menu" type="button" aria-label="To Do column options">···</button>
             </div>
-            <div class="task-list">
-              <article class="task-card">
-                <div class="card-topline">
-                  <span class="task-category category-design">DESIGN</span>
-                  <span class="card-menu" aria-hidden="true">···</span>
-                </div>
-                <h4 class="task-title">Create landing page wireframe</h4>
-                <p class="task-description">Map out the main sections and user journey for the new website.</p>
-                <div class="card-footer">
-                  <span class="priority-label priority-high"><span class="priority-dot"></span> High</span>
-                  <span class="due-date"><span aria-hidden="true">◷</span> Dec 08</span>
-                </div>
-              </article>
-
-              <article class="task-card">
-                <div class="card-topline">
-                  <span class="task-category category-content">CONTENT</span>
-                  <span class="card-menu" aria-hidden="true">···</span>
-                </div>
-                <h4 class="task-title">Write project introduction</h4>
-                <p class="task-description">Prepare a clear overview of the project goals and key features.</p>
-                <div class="card-footer">
-                  <span class="priority-label priority-medium"><span class="priority-dot"></span> Medium</span>
-                  <span class="due-date"><span aria-hidden="true">◷</span> Dec 10</span>
-                </div>
-              </article>
-            </div>
-            <div class="column-empty-hint"><span aria-hidden="true">＋</span> Add another task</div>
+            <div class="task-list" data-task-list="todo"></div>
+            <p class="column-empty-hint" data-empty="todo">No tasks here yet</p>
           </section>
 
-          <section class="kanban-column progress-column" aria-labelledby="progress-heading">
+          <section class="kanban-column progress-column" data-status="doing" aria-labelledby="progress-heading">
             <div class="column-header">
               <div class="column-title-wrap">
                 <span class="status-dot status-progress" aria-hidden="true"></span>
                 <h3 id="progress-heading">In Progress</h3>
-                <span class="task-count">2</span>
+                <span class="task-count" data-count="doing">0</span>
               </div>
-              <button class="column-menu" type="button" aria-label="In Progress column options">···</button>
             </div>
-            <div class="task-list">
-              <article class="task-card">
-                <div class="card-topline">
-                  <span class="task-category category-development">DEVELOPMENT</span>
-                  <span class="card-menu" aria-hidden="true">···</span>
-                </div>
-                <h4 class="task-title">Build navigation component</h4>
-                <p class="task-description">Create a responsive navigation bar with clear page links.</p>
-                <div class="card-footer">
-                  <span class="priority-label priority-high"><span class="priority-dot"></span> High</span>
-                  <span class="due-date"><span aria-hidden="true">◷</span> Dec 06</span>
-                </div>
-              </article>
-
-              <article class="task-card">
-                <div class="card-topline">
-                  <span class="task-category category-research">RESEARCH</span>
-                  <span class="card-menu" aria-hidden="true">···</span>
-                </div>
-                <h4 class="task-title">Review competitor websites</h4>
-                <p class="task-description">Collect layout ideas and note useful patterns and interactions.</p>
-                <div class="card-footer">
-                  <span class="priority-label priority-low"><span class="priority-dot"></span> Low</span>
-                  <span class="due-date"><span aria-hidden="true">◷</span> Dec 09</span>
-                </div>
-              </article>
-            </div>
-            <div class="column-empty-hint"><span aria-hidden="true">＋</span> Add another task</div>
+            <div class="task-list" data-task-list="doing"></div>
+            <p class="column-empty-hint" data-empty="doing">No tasks here yet</p>
           </section>
 
-          <section class="kanban-column done-column" aria-labelledby="done-heading">
+          <section class="kanban-column done-column" data-status="done" aria-labelledby="done-heading">
             <div class="column-header">
               <div class="column-title-wrap">
                 <span class="status-dot status-done" aria-hidden="true"></span>
                 <h3 id="done-heading">Done</h3>
-                <span class="task-count">2</span>
+                <span class="task-count" data-count="done">0</span>
               </div>
-              <button class="column-menu" type="button" aria-label="Done column options">···</button>
             </div>
-            <div class="task-list">
-              <article class="task-card completed-card">
-                <div class="card-topline">
-                  <span class="task-category category-planning">PLANNING</span>
-                  <span class="card-menu" aria-hidden="true">···</span>
-                </div>
-                <h4 class="task-title">Set up project repository</h4>
-                <p class="task-description">Initialize Git and organize the starter project files.</p>
-                <div class="card-footer">
-                  <span class="priority-label priority-medium"><span class="priority-dot"></span> Medium</span>
-                  <span class="due-date due-complete"><span aria-hidden="true">✓</span> Dec 03</span>
-                </div>
-              </article>
-
-              <article class="task-card completed-card">
-                <div class="card-topline">
-                  <span class="task-category category-research">RESEARCH</span>
-                  <span class="card-menu" aria-hidden="true">···</span>
-                </div>
-                <h4 class="task-title">Define project requirements</h4>
-                <p class="task-description">List the core features and agree on the first milestone.</p>
-                <div class="card-footer">
-                  <span class="priority-label priority-low"><span class="priority-dot"></span> Low</span>
-                  <span class="due-date due-complete"><span aria-hidden="true">✓</span> Dec 02</span>
-                </div>
-              </article>
-            </div>
-            <div class="column-empty-hint"><span aria-hidden="true">＋</span> Add another task</div>
+            <div class="task-list" data-task-list="done"></div>
+            <p class="column-empty-hint" data-empty="done">No tasks here yet</p>
           </section>
         </div>
       </section>
