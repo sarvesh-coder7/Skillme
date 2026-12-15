@@ -722,3 +722,255 @@ h1 {
     font-size: 9px;
   }
 }
+
+
+/* Week 3: task actions, local tools, search, and feedback states */
+.add-task-button {
+  cursor: pointer;
+  transition: background 150ms ease, transform 150ms ease;
+}
+
+.add-task-button:hover {
+  background: var(--color-accent-dark);
+}
+
+.add-task-button:active,
+.tool-button:active,
+.card-action:active {
+  transform: translateY(1px);
+}
+
+.add-task-button:focus-visible,
+.tool-button:focus-visible,
+.card-action:focus-visible,
+.search-box input:focus-visible,
+.tool-select:focus-visible {
+  outline: 3px solid rgb(98 88 217 / 22%);
+  outline-offset: 2px;
+}
+
+.form-message-error {
+  color: #c64755;
+}
+
+.form-message-success {
+  color: #328b68;
+}
+
+.board-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 13px;
+  margin: 27px 0 22px;
+}
+
+.search-box {
+  min-width: 220px;
+  max-width: 360px;
+  height: 40px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex: 1 1 auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-small);
+  background: var(--color-surface);
+  color: var(--color-text-faint);
+}
+
+.search-icon {
+  font-size: 23px;
+  line-height: 1;
+}
+
+.search-box input {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--color-text);
+  font-size: 12px;
+}
+
+.search-box input::placeholder {
+  color: #a4aab6;
+}
+
+.board-tool-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.tool-select,
+.tool-button {
+  height: 40px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-small);
+  background: var(--color-surface);
+  color: var(--color-text-soft);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.tool-select {
+  min-width: 125px;
+  padding: 0 10px;
+  cursor: pointer;
+}
+
+.tool-button {
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: border-color 150ms ease, background 150ms ease, transform 150ms ease;
+}
+
+.tool-button:hover:not(:disabled) {
+  border-color: #c9c5f7;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-dark);
+}
+
+.tool-button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.import-button {
+  border-color: #dedcf9;
+  color: var(--color-accent);
+}
+
+.import-button span {
+  font-size: 16px;
+}
+
+.clear-button:hover:not(:disabled) {
+  border-color: #f0c8cc;
+  background: #fff3f4;
+  color: #c64755;
+}
+
+.card-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 11px;
+}
+
+.card-action {
+  min-width: 29px;
+  height: 27px;
+  padding: 0 8px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: #fff;
+  color: #697183;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease;
+}
+
+.card-action:hover:not(:disabled) {
+  border-color: #c9c5f7;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-dark);
+}
+
+.card-action:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.card-action.delete-action {
+  min-width: auto;
+  margin-left: auto;
+  color: #c45a65;
+  font-size: 10px;
+}
+
+.card-action.delete-action:hover {
+  border-color: #f0c8cc;
+  background: #fff3f4;
+  color: #b83e4c;
+}
+
+.category-new-task {
+  background: #f0efff;
+  color: #6258d9;
+}
+
+.category-api-import {
+  background: #eaf1ff;
+  color: #5276ba;
+}
+
+@media (max-width: 900px) {
+  .board-tools {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .search-box {
+    max-width: none;
+  }
+
+  .board-tool-actions {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 700px) {
+  .board-tools {
+    margin-top: 22px;
+  }
+
+  .board-tool-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .tool-select {
+    grid-column: 1 / -1;
+    width: 100%;
+  }
+
+  .tool-button {
+    width: 100%;
+    padding: 0 8px;
+    font-size: 10px;
+  }
+
+  .card-actions {
+    gap: 7px;
+  }
+
+  .card-action {
+    min-width: 34px;
+  }
+}
+
+@media (max-width: 480px) {
+  .board-tool-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .tool-select {
+    grid-column: auto;
+  }
+
+  .tool-button {
+    width: 100%;
+  }
+}

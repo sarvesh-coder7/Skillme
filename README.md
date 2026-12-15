@@ -1,54 +1,62 @@
-# Taskflow — Kanban Board
+# Taskflow — Kanban Board (Week 3)
 
-A beginner-friendly, responsive Kanban board built with **HTML5** and **CSS3**. This version focuses on semantic page structure, reusable task-card styling, CSS variables, and a three-column layout. The task form is intentionally visual only; JavaScript functionality is reserved for the next stage.
+A responsive Kanban board built with **HTML, CSS, and JavaScript**. Week 3 adds persistent task storage, starter-task import from a public API, and live task filtering to the Week 2 add/move/delete functionality.
 
-## Preview
+## Week 3 features
 
-Open `index.html` in any modern web browser. No installation or build tools are required.
+- Add a task with a selected priority.
+- Move tasks between To Do, In Progress, and Done.
+- Delete tasks after confirmation.
+- Save tasks in `localStorage` and restore them after refreshing the page.
+- Import five starter tasks from JSONPlaceholder using `fetch` and `async`/`await`.
+- Map API tasks to the board: completed items go to Done; incomplete items go to To Do.
+- Show an importing state and a friendly error message if the request fails.
+- Search task titles as the user types without modifying saved task data.
+- Filter visible tasks by priority.
+- Clear the board after confirmation.
+- Keep the board responsive on desktop, tablet, and mobile screens.
 
 ## Project files
 
 ```text
-kanban-board/
-├── index.html   # Semantic page structure and sample tasks
-├── style.css    # Layout, responsive styles, and reusable components
-├── script.js    # Placeholder for next week's JavaScript
-└── README.md    # Project information and setup instructions
+Skillme-main/
+├── index.html   # Accessible page structure and board controls
+├── style.css    # Responsive layout and component styles
+├── script.js    # Task state, localStorage, API import, search, and actions
+└── README.md    # Project documentation
 ```
-
-## Features
-
-- Three Kanban columns: To Do, In Progress, and Done
-- Six sample task cards with titles, descriptions, priorities, and due dates
-- Consistent reusable `.task-card` component styles
-- CSS custom properties for colours and priority labels
-- Responsive layout: columns sit side by side on wider screens and stack below 700px
-- Accessible form labels and semantic HTML sections
-- No inline CSS or external JavaScript dependencies
 
 ## Run locally
 
-1. Download or clone this repository.
-2. Open the project folder.
-3. Double-click `index.html`, or use the Live Server extension in Visual Studio Code.
+1. Open this folder in Visual Studio Code.
+2. Start the page with the **Live Server** extension.
+3. Add a task, then refresh the page to confirm it is saved.
+4. Click **Import sample tasks** while connected to the internet.
+5. Try searching, filtering by priority, moving tasks, deleting tasks, and clearing the board.
 
-## Push to GitHub
+> Use Live Server or another local web server rather than opening the HTML file directly. The starter-task import requires an internet connection.
 
-Run these commands inside the project folder (replace the URL with your own GitHub repository URL):
+## Data and API
+
+- Tasks are stored in the browser under the localStorage key `taskflow-kanban-tasks`.
+- Storage is local to the browser and device. It is not a shared database or cloud backup.
+- Starter tasks are requested from `https://jsonplaceholder.typicode.com/todos?_limit=5`.
+- Imported task IDs are prefixed with `api-` so repeated imports do not create duplicates.
+
+## GitHub update
+
+This project is intended to replace the Week 2 project files in the same repository. Keep the repository's existing Git history and remote.
 
 ```bash
-git init
 git add .
-git commit -m "Build responsive static Kanban board"
-git branch -M main
-git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPOSITORY.git
-git push -u origin main
+git commit -m "Week 3: Add local storage, API import and search"
+git push
 ```
-
-If the GitHub repository already has a remote configured, skip the `git remote add origin` command.
 
 ## Technologies
 
 - HTML5
 - CSS3 (Grid, Flexbox, custom properties, and media queries)
-- JavaScript placeholder for future functionality
+- Vanilla JavaScript (DOM events, event delegation, `fetch`, `async`/`await`)
+- Browser `localStorage`
+- JSONPlaceholder public API

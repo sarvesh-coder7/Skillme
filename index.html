@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Taskflow is a simple, responsive Kanban board for organising tasks.">
+  <meta name="description" content="Taskflow is a responsive Kanban board with local task saving, starter task import, and search.">
   <title>Taskflow — Kanban Board</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -57,16 +57,36 @@
           </div>
           <button class="add-task-button" type="submit"><span aria-hidden="true">+</span> Add task</button>
         </form>
-        <p class="form-note" id="form-message" role="status" aria-live="polite">Add a task above. You can move or delete it after it appears.</p>
+        <p class="form-note" id="form-message" role="status" aria-live="polite">Your tasks are saved on this device. Add a task or import starter tasks to begin.</p>
       </section>
 
       <section class="board-section" aria-label="Kanban board">
+        <div class="board-tools" aria-label="Board tools">
+          <label class="search-box" for="task-search">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input id="task-search" type="search" placeholder="Search tasks by title..." autocomplete="off">
+          </label>
+          <div class="board-tool-actions">
+            <label class="visually-hidden" for="priority-filter">Filter by priority</label>
+            <select id="priority-filter" class="tool-select">
+              <option value="all">All priorities</option>
+              <option value="high">High priority</option>
+              <option value="medium">Medium priority</option>
+              <option value="low">Low priority</option>
+            </select>
+            <button class="tool-button import-button" id="import-tasks" type="button">
+              <span aria-hidden="true">↻</span> Import sample tasks
+            </button>
+            <button class="tool-button clear-button" id="clear-board" type="button">Clear board</button>
+          </div>
+        </div>
+
         <div class="board-toolbar">
           <div class="board-heading">
             <h2>Project board</h2>
             <span class="total-tasks" id="total-tasks">0 tasks</span>
           </div>
-          <p class="board-hint"><span aria-hidden="true">◷</span> <span id="board-update-text">Ready to organise</span></p>
+          <p class="board-hint"><span aria-hidden="true">◷</span> <span id="board-update-text">Saved on this device</span></p>
         </div>
 
         <div class="kanban-board" id="kanban-board">
