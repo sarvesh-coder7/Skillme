@@ -1,62 +1,81 @@
-# Taskflow — Kanban Board (Week 3)
+# Taskflow — Kanban Board (Week 4)
 
-A responsive Kanban board built with **HTML, CSS, and JavaScript**. Week 3 adds persistent task storage, starter-task import from a public API, and live task filtering to the Week 2 add/move/delete functionality.
+A responsive Kanban board built with HTML, CSS, and vanilla JavaScript. This update builds on Week 3 and adds native HTML drag-and-drop, clear drop-zone feedback, keyboard-accessible move controls, responsive layout refinements, and deployment guidance.
 
-## Week 3 features
+## Week 4 features
 
-- Add a task with a selected priority.
-- Move tasks between To Do, In Progress, and Done.
-- Delete tasks after confirmation.
-- Save tasks in `localStorage` and restore them after refreshing the page.
-- Import five starter tasks from JSONPlaceholder using `fetch` and `async`/`await`.
-- Map API tasks to the board: completed items go to Done; incomplete items go to To Do.
-- Show an importing state and a friendly error message if the request fails.
-- Search task titles as the user types without modifying saved task data.
-- Filter visible tasks by priority.
-- Clear the board after confirmation.
-- Keep the board responsive on desktop, tablet, and mobile screens.
+- Drag task cards between To Do, In Progress, and Done using the native HTML Drag and Drop API.
+- Highlight the target column while a card is dragged over it.
+- Keep the Week 2 arrow buttons so tasks can also be moved using a keyboard.
+- Save every task change in `localStorage`, including drag-and-drop moves.
+- Keep Week 3 task creation, delete confirmation, search, priority filtering, and JSONPlaceholder starter-task import.
+- Stack the columns on narrow screens and keep the controls usable at 375px and smaller.
+- Show an overall completion progress bar.
+- Highlight unfinished tasks whose optional due date has passed.
 
 ## Project files
 
 ```text
 Skillme-main/
-├── index.html   # Accessible page structure and board controls
-├── style.css    # Responsive layout and component styles
-├── script.js    # Task state, localStorage, API import, search, and actions
-└── README.md    # Project documentation
+├── index.html
+├── style.css
+├── script.js
+└── README.md
 ```
 
 ## Run locally
 
-1. Open this folder in Visual Studio Code.
-2. Start the page with the **Live Server** extension.
-3. Add a task, then refresh the page to confirm it is saved.
-4. Click **Import sample tasks** while connected to the internet.
-5. Try searching, filtering by priority, moving tasks, deleting tasks, and clearing the board.
+1. Open the project folder in Visual Studio Code.
+2. Start `index.html` with the Live Server extension.
+3. Drag a card to another column. The target column should highlight while you drag.
+4. Move a task using the arrow buttons to test the keyboard-friendly alternative.
+5. Refresh the page and confirm that the new task status is still saved.
+6. Add a task with a due date in the past to see the overdue warning.
+7. Resize the browser to a phone-sized width (375px) and check the stacked layout.
 
-> Use Live Server or another local web server rather than opening the HTML file directly. The starter-task import requires an internet connection.
+> The board uses browser `localStorage`, so saved tasks stay in the same browser on the same device. Starter-task import requires an internet connection.
 
-## Data and API
+## Deploy with GitHub Pages
 
-- Tasks are stored in the browser under the localStorage key `taskflow-kanban-tasks`.
-- Storage is local to the browser and device. It is not a shared database or cloud backup.
-- Starter tasks are requested from `https://jsonplaceholder.typicode.com/todos?_limit=5`.
-- Imported task IDs are prefixed with `api-` so repeated imports do not create duplicates.
+1. Push these files to the `main` branch of your GitHub repository.
+2. Open the repository on GitHub and go to **Settings → Pages**.
+3. Under **Build and deployment**, choose **Deploy from a branch**.
+4. Select **main** and **/(root)**, then click **Save**.
+5. Wait for GitHub Pages to publish the site. The URL is usually `https://YOUR-USERNAME.github.io/YOUR-REPOSITORY/`.
+6. Open the published URL on both desktop and a phone-sized screen.
+
+## Alternative: deploy with Netlify
+
+1. Sign in to Netlify and choose **Add new site → Import an existing project**.
+2. Connect your GitHub account and select this repository.
+3. Leave the build command empty and set the publish directory to the repository root (`.`).
+4. Deploy the site and open the generated URL.
+
+You can also use Netlify's manual deploy by dragging the project folder (containing `index.html`, `style.css`, and `script.js`) into the Netlify deploy area.
+
+## Screenshots and live demo
+
+Add your own project screenshots or GIF here after testing:
+
+- `![Desktop board](screenshots/desktop-board.png)`
+- `![Mobile board](screenshots/mobile-board.png)`
+
+**Live demo:** Add your GitHub Pages or Netlify URL here after deployment.
 
 ## GitHub update
 
-This project is intended to replace the Week 2 project files in the same repository. Keep the repository's existing Git history and remote.
+Replace the previous project files in the existing repository. Keep the `.git` folder so the repository history and remote remain connected.
 
 ```bash
 git add .
-git commit -m "Week 3: Add local storage, API import and search"
+git commit -m "Week 4: Add drag and drop and polish the board"
 git push
 ```
 
 ## Technologies
 
-- HTML5
-- CSS3 (Grid, Flexbox, custom properties, and media queries)
-- Vanilla JavaScript (DOM events, event delegation, `fetch`, `async`/`await`)
+- HTML5 and native HTML Drag and Drop API
+- CSS Grid, Flexbox, media queries, and focus-visible states
+- Vanilla JavaScript, event delegation, and `data-*` attributes
 - Browser `localStorage`
 - JSONPlaceholder public API

@@ -5,6 +5,7 @@ const board = document.querySelector('#kanban-board');
 const taskForm = document.querySelector('#task-form');
 const taskTitleInput = document.querySelector('#task-title');
 const taskPriorityInput = document.querySelector('#task-priority');
+const taskDueDateInput = document.querySelector('#task-due-date');
 const formMessage = document.querySelector('#form-message');
 const totalTasks = document.querySelector('#total-tasks');
 const boardUpdateText = document.querySelector('#board-update-text');
@@ -12,10 +13,14 @@ const searchInput = document.querySelector('#task-search');
 const priorityFilter = document.querySelector('#priority-filter');
 const importButton = document.querySelector('#import-tasks');
 const clearButton = document.querySelector('#clear-board');
+const completionProgressValue = document.querySelector('#completion-progress-value');
+const completionProgressTrack = document.querySelector('#completion-progress-track');
+const completionProgressFill = document.querySelector('#completion-progress-fill');
 
 let storageAvailable = true;
 let isImporting = false;
 let nextTaskId = Date.now();
+let draggedTaskId = null;
 
 /** Keep only valid task records when loading saved JSON. */
 function loadTasks() {
@@ -82,6 +87,19 @@ function formatDueDate(dateString) {
   }).format(date);
 }
 
+/** Return true when an unfinished task has a due date before today's local date. */
+function isOverdue(dateString, status) {
+  if (!dateString || status === 'done') return false;
+
+  const dueDate = new Date(`${dateString}T00:00:00`);
+  if (Number.isNaN(dueDate.getTime())) return false;
+
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  dueDate.setHours(0, 0, 0, 0);
+  return dueDate < today;
+}
+
 function showMessage(message, type = '') {
   formMessage.textContent = message;
   formMessage.classList.toggle('form-message-error', type === 'error');
@@ -106,6 +124,7 @@ function createTaskCard(task) {
   const priority = ['low', 'medium', 'high'].includes(task.priority) ? task.priority : 'medium';
   const priorityLabel = priority.charAt(0).toUpperCase() + priority.slice(1);
   const isDone = task.status === 'done';
+  const overdue = isOverdue(task.dueDate, task.status);
   const safeId = escapeHTML(task.id);
   const title = escapeHTML(task.title);
   const description = escapeHTML(task.description || 'No description added.');
@@ -113,18 +132,19 @@ function createTaskCard(task) {
   const category = escapeHTML(rawCategory);
   const categoryClass = `category-${String(rawCategory).toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
   const dueDate = escapeHTML(formatDueDate(task.dueDate));
+  const dueDateLabel = overdue ? `Overdue · ${dueDate}` : dueDate;
 
   return `
-    <article class="task-card ${isDone ? 'completed-card' : ''}" data-task-card="${safeId}">
+    <article class="task-card ${isDone ? 'completed-card' : ''} ${overdue ? 'overdue-card' : ''}" data-task-card="${safeId}" draggable="true" aria-roledescription="draggable task">
       <div class="card-topline">
         <span class="task-category ${categoryClass}">${category}</span>
-        <span class="card-menu" aria-hidden="true">···</span>
+        <span class="drag-indicator" aria-hidden="true" title="Drag to another column">⠿</span>
       </div>
       <h4 class="task-title">${title}</h4>
       <p class="task-description">${description}</p>
       <div class="card-footer">
         <span class="priority-label priority-${priority}"><span class="priority-dot"></span>${priorityLabel}</span>
-        <span class="due-date ${isDone ? 'due-complete' : ''}"><span aria-hidden="true">${isDone ? '✓' : '◷'}</span> ${dueDate}</span>
+        <span class="due-date ${isDone ? 'due-complete' : overdue ? 'due-overdue' : ''}" ${overdue ? 'aria-label="Overdue task, due ' + dueDate + '"' : ''}><span aria-hidden="true">${overdue ? '!' : isDone ? '✓' : '◷'}</span> ${dueDateLabel}</span>
       </div>
       <div class="card-actions" aria-label="Task actions">
         <button class="card-action" type="button" data-action="move-left" data-id="${safeId}" aria-label="Move ${title} left" title="Move left" ${currentStatusIndex <= 0 ? 'disabled' : ''}>←</button>
@@ -159,6 +179,12 @@ function render() {
     totalTasks.textContent = `${tasks.length} ${tasks.length === 1 ? 'task' : 'tasks'}`;
     boardUpdateText.textContent = storageAvailable ? 'Saved on this device' : 'Local saving unavailable';
   }
+
+  const completedCount = tasks.filter((task) => task.status === 'done').length;
+  const completionPercent = tasks.length ? Math.round((completedCount / tasks.length) * 100) : 0;
+  completionProgressValue.textContent = `${completedCount} of ${tasks.length} completed · ${completionPercent}%`;
+  completionProgressFill.style.width = `${completionPercent}%`;
+  completionProgressTrack.setAttribute('aria-valuenow', String(completionPercent));
 }
 
 /** Save, redraw, and report the result after a data-changing action. */
@@ -194,7 +220,7 @@ taskForm.addEventListener('submit', (event) => {
     category: 'NEW TASK',
     priority,
     status: 'todo',
-    dueDate: ''
+    dueDate: taskDueDateInput.value || ''
   });
 
   taskForm.reset();
@@ -231,6 +257,75 @@ board.addEventListener('click', (event) => {
     const statusLabel = task.status === 'todo' ? 'To Do' : task.status === 'doing' ? 'In Progress' : 'Done';
     saveAndRender(`Task moved to ${statusLabel}.`);
   }
+});
+
+/** Start dragging a task card and transfer its stable task ID. */
+board.addEventListener('dragstart', (event) => {
+  const card = event.target.closest('[data-task-card]');
+  if (!card || !board.contains(card)) return;
+
+  draggedTaskId = card.dataset.taskCard;
+  if (event.dataTransfer) {
+    event.dataTransfer.effectAllowed = 'move';
+    event.dataTransfer.setData('text/plain', String(draggedTaskId));
+  }
+  card.classList.add('is-dragging');
+});
+
+/** Allow dropping over any part of a column, including its empty area. */
+board.addEventListener('dragover', (event) => {
+  const column = event.target.closest('.kanban-column[data-status]');
+  if (!column || !board.contains(column)) return;
+
+  event.preventDefault();
+  if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+  board.querySelectorAll('.kanban-column.drag-over').forEach((item) => {
+    if (item !== column) item.classList.remove('drag-over');
+  });
+  column.classList.add('drag-over');
+});
+
+board.addEventListener('dragenter', (event) => {
+  const column = event.target.closest('.kanban-column[data-status]');
+  if (!column || !board.contains(column)) return;
+  event.preventDefault();
+  column.classList.add('drag-over');
+});
+
+board.addEventListener('dragleave', (event) => {
+  const column = event.target.closest('.kanban-column[data-status]');
+  if (!column || !board.contains(column)) return;
+  if (event.relatedTarget && column.contains(event.relatedTarget)) return;
+  column.classList.remove('drag-over');
+});
+
+/** Move the dragged task into the target column and persist the new status. */
+board.addEventListener('drop', (event) => {
+  const column = event.target.closest('.kanban-column[data-status]');
+  if (!column || !board.contains(column)) return;
+
+  event.preventDefault();
+  const taskId = event.dataTransfer?.getData('text/plain') || draggedTaskId;
+  const targetStatus = column.dataset.status;
+  const task = tasks.find((item) => String(item.id) === String(taskId));
+
+  if (task && statuses.includes(targetStatus) && task.status !== targetStatus) {
+    task.status = targetStatus;
+    const statusLabel = targetStatus === 'todo' ? 'To Do' : targetStatus === 'doing' ? 'In Progress' : 'Done';
+    saveAndRender(`Task moved to ${statusLabel} by drag-and-drop.`);
+  }
+
+  draggedTaskId = null;
+  board.querySelectorAll('.task-card.is-dragging, .kanban-column.drag-over').forEach((element) => {
+    element.classList.remove('is-dragging', 'drag-over');
+  });
+});
+
+board.addEventListener('dragend', () => {
+  draggedTaskId = null;
+  board.querySelectorAll('.task-card.is-dragging, .kanban-column.drag-over').forEach((element) => {
+    element.classList.remove('is-dragging', 'drag-over');
+  });
 });
 
 // Search and priority filtering only change what is displayed, not the saved tasks.
